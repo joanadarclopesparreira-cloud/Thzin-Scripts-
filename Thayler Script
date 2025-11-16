@@ -1,0 +1,199 @@
+
+
+--[[
+    THZINX SCRIPTS 👾
+    Menu Neon + Teleporte + ESP + Brainrot Secret Marker
+    Criado para: Thayler
+]]
+
+-- Criar ScreenGui
+local gui = Instance.new("ScreenGui", game.Players.LocalPlayer:WaitForChild("PlayerGui"))
+gui.Name = "ThzinxMenu"
+
+-- Janela principal
+local frame = Instance.new("Frame", gui)
+frame.Position = UDim2.new(0.35, 0, 0.25, 0)
+frame.Size = UDim2.new(0, 300, 0, 300)
+frame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+frame.BorderSizePixel = 0
+frame.Visible = false
+
+-- Efeito Neon
+local uiStroke = Instance.new("UIStroke", frame)
+uiStroke.Color = Color3.fromRGB(0, 255, 255)
+uiStroke.Thickness = 2
+uiStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+
+local corner = Instance.new("UICorner", frame)
+corner.CornerRadius = UDim.new(0, 10)
+
+-- Título
+local titulo = Instance.new("TextLabel", frame)
+titulo.Text = "THZINX 👾"
+titulo.Size = UDim2.new(1, 0, 0, 40)
+titulo.BackgroundTransparency = 1
+titulo.TextColor3 = Color3.fromRGB(0, 255, 255)
+titulo.Font = Enum.Font.GothamBold
+titulo.TextSize = 26
+
+---------------------------------------------------------------------
+-- ANIMAÇÃO DE ABRIR / FECHAR
+---------------------------------------------------------------------
+local tween = game:GetService("TweenService")
+
+function AbrirMenu()
+    frame.Visible = true
+    frame.Size = UDim2.new(0, 0, 0, 0)
+    tween:Create(frame, TweenInfo.new(0.3, Enum.EasingStyle.Back), {
+        Size = UDim2.new(0, 300, 0, 300)
+    }):Play()
+end
+
+function FecharMenu()
+    local fechar = tween:Create(frame, TweenInfo.new(0.2), {
+        Size = UDim2.new(0, 0, 0, 0)
+    })
+    fechar:Play()
+    fechar.Completed:Connect(function()
+        frame.Visible = false
+    end)
+end
+
+-- Toggle no botão M
+game:GetService("UserInputService").InputBegan:Connect(function(key)
+    if key.KeyCode == Enum.KeyCode.M then
+        if frame.Visible then
+            FecharMenu()
+        else
+            AbrirMenu()
+        end
+    end
+end)
+
+---------------------------------------------------------------------
+-- BOTÕES
+---------------------------------------------------------------------
+
+function CriarBotao(txt)
+    local b = Instance.new("TextButton", frame)
+    b.Size = UDim2.new(1, -20, 0, 35)
+    b.Position = UDim2.new(0, 10, 0, 50 + (#frame:GetChildren() * 40))
+    b.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    b.TextColor3 = Color3.fromRGB(0, 255, 255)
+    b.Font = Enum.Font.Gotham
+    b.TextSize = 20
+
+    local c = Instance.new("UICorner", b)
+    c.CornerRadius = UDim.new(0, 8)
+
+    return b
+end
+
+---------------------------------------------------------------------
+-- SALVAR LOCAL
+---------------------------------------------------------------------
+
+local localSalva = nil
+
+local salvar = CriarBotao("Salvar Local")
+salvar.MouseButton1Click:Connect(function()
+    local plr = game.Players.LocalPlayer
+    if plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+        localSalva = plr.Character.HumanoidRootPart.CFrame
+        salvar.Text = "Local Salvo!"
+    end
+end)
+
+---------------------------------------------------------------------
+-- TELEPORTAR
+---------------------------------------------------------------------
+
+local voltar = CriarBotao("Ir p/ Local Salvo")
+voltar.MouseButton1Click:Connect(function()
+    if localSalva then
+        local plr = game.Players.LocalPlayer
+        if plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+            plr.Character.HumanoidRootPart.CFrame = localSalva
+        end
+    else
+        voltar.Text = "Nenhum local salvo!"
+    end
+end)
+
+---------------------------------------------------------------------
+-- BRAINROT SECRET MARKER
+---------------------------------------------------------------------
+
+local brainrotBtn = CriarBotao("Brainrot Secret")
+
+brainrotBtn.MouseButton1Click:Connect(function()
+    for _, obj in pairs(workspace:GetChildren()) do
+        if obj.Name:lower():find("brain") then
+            local mark = Instance.new("BillboardGui", obj)
+            mark.Size = UDim2.new(0, 50, 0, 50)
+            mark.AlwaysOnTop = true
+
+            local txt = Instance.new("TextLabel", mark)
+            txt.Size = UDim2.new(1, 0, 1, 0)
+            txt.BackgroundTransparency = 1
+            txt.Text = "!"
+            txt.Font = Enum.Font.GothamBold
+            txt.TextColor3 = Color3.fromRGB(255, 0, 0)
+            txt.TextSize = 40
+        end
+    end
+
+    brainrotBtn.Text = "Marcado!"
+end)
+
+---------------------------------------------------------------------
+-- ESP SIMPLES (DISTÂNCIA)
+---------------------------------------------------------------------
+
+local espBtn = CriarBotao("ESP Players")
+
+espBtn.MouseButton1Click:Connect(function()
+    for _, p in pairs(game.Players:GetPlayers()) do
+        if p ~= game.Players.LocalPlayer and p.Character then
+            local head = p.Character:FindFirstChild("Head")
+            if head then
+                local bill = Instance.new("BillboardGui", head)
+                bill.Size = UDim2.new(0, 100, 0, 40)
+                bill.AlwaysOnTop = true
+
+                local text = Instance.new("TextLabel", bill)
+                text.Size = UDim2.new(1, 0, 1, 0)
+                text.BackgroundTransparency = 1
+                text.TextColor3 = Color3.fromRGB(0, 255, 255)
+                text.Font = Enum.Font.GothamBold
+                text.TextSize = 18
+
+                game:GetService("RunService").RenderStepped:Connect(function()
+                    local lp = game.Players.LocalPlayer
+                    if lp.Character and lp.Character:FindFirstChild("HumanoidRootPart") then
+                        local dist = (lp.Character.HumanoidRootPart.Position - head.Position).Magnitude
+                        text.Text = p.Name .. " (" .. math.floor(dist) .. "m)"
+                    end
+                end)
+            end
+        end
+    end
+
+    espBtn.Text = "ESP Ativo!"
+end)
+
+
+---
+
+✅ Agora é só colar esse código no GitHub
+
+Depois clicar em Commit changes 💚
+
+E usar este loader:
+
+loadstring(game:HttpGet("https://raw.githubusercontent.com/joanadarclopesparreira-cloud/Scripts-Thzin-/principal/thzinx.lua"))()
+
+
+---
+
+Se quiser, posso testar seu link depois que você subir o arquivo.
